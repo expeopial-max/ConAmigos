@@ -16,7 +16,7 @@ const userSchema = new mongoose.Schema({
   },
   age: {
     type: Number,
-    required: true // Важливо для фільтрації 15-35 років
+    required: true // фільтрації 15-35 років
   },
   city: {
     type: String,
