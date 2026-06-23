@@ -11,25 +11,33 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
+import { useProfile } from '../../context/ProfileContext';
+import { t, Lang } from '../../i18n/translations';
 
 const STATUS_BAR_H = Platform.OS === 'android' ? StatusBar.currentHeight || 30 : 50;
-
-const LANGUAGES = [
-    { label: 'Українська', value: 'uk' },
-    { label: 'English', value: 'en' },
-];
 
 interface SettingsScreenProps {
     navigation: any;
 }
 
 const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
-    const [notifications, setNotifications] = useState(true);
+    const { profile, updateProfile } = useProfile();
+    const lang = (profile.language as Lang) || 'en';
+    const tr = t(lang);
+
+    const [notifications, setNotifications] = useState(profile.notificationsEnabled ?? true);
     const [calendarSync, setCalendarSync] = useState(true);
-    const [language, setLanguage] = useState<'uk' | 'en'>('uk');
     const [showLanguagePicker, setShowLanguagePicker] = useState(false);
 
-    const langLabel = language === 'uk' ? 'Українська' : 'English';
+    const LANGUAGES = [
+        { label: tr.ukrainian, value: 'uk' },
+        { label: tr.english, value: 'en' },
+    ];
+
+    const handleLanguageChange = async (value: 'uk' | 'en') => {
+        setShowLanguagePicker(false);
+        await updateProfile({ language: value });
+    };
 
     return (
         <View style={styles.root}>
@@ -40,17 +48,17 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
                     <Ionicons name="arrow-back" size={24} color="#fff" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Налаштування</Text>
+                <Text style={styles.headerTitle}>{tr.settings}</Text>
                 <View style={{ width: 24 }} />
             </View>
 
             <View style={styles.body}>
                 {/* Notifications */}
                 <View style={styles.settingRow}>
-                    <Text style={styles.settingLabel}>Сповіщення</Text>
+                    <Text style={styles.settingLabel}>{tr.notifications}</Text>
                     <Switch
                         value={notifications}
-                        onValueChange={setNotifications}
+                        onValueChange={(v) => { setNotifications(v); updateProfile({ notificationsEnabled: v }); }}
                         trackColor={{ false: '#E0E0E0', true: colors.primary }}
                         thumbColor="#fff"
                     />
@@ -59,9 +67,9 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
                 {/* Calendar Sync */}
                 <TouchableOpacity style={styles.settingRow} activeOpacity={0.7}>
-                    <Text style={styles.settingLabel}>Синхронізація з календарями</Text>
+                    <Text style={styles.settingLabel}>{tr.calendarSync}</Text>
                     <View style={styles.settingRight}>
-                        <Text style={styles.settingValue}>{calendarSync ? 'Включено' : 'Виключено'}</Text>
+                        <Text style={styles.settingValue}>{calendarSync ? tr.enabled : tr.disabled}</Text>
                         <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
                     </View>
                 </TouchableOpacity>
@@ -69,9 +77,9 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
                 {/* Language */}
                 <TouchableOpacity style={styles.settingRow} onPress={() => setShowLanguagePicker(true)} activeOpacity={0.7}>
-                    <Text style={styles.settingLabel}>Мова</Text>
+                    <Text style={styles.settingLabel}>{tr.language}</Text>
                     <View style={styles.settingRight}>
-                        <Text style={styles.settingValue}>{langLabel}</Text>
+                        <Text style={styles.settingValue}>{tr.languageName}</Text>
                         <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
                     </View>
                 </TouchableOpacity>
@@ -79,8 +87,23 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
 
                 {/* Change Password */}
                 <TouchableOpacity style={styles.settingRow} activeOpacity={0.7}>
-                    <Text style={styles.settingLabel}>Змінити пароль</Text>
+                    <Text style={styles.settingLabel}>{tr.changePassword}</Text>
                     <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
+                </TouchableOpacity>
+                <View style={styles.divider} />
+
+                {/* Logout */}
+                <TouchableOpacity
+                    style={styles.settingRow}
+                    activeOpacity={0.7}
+                    onPress={async () => {
+                        const { removeToken } = require('../../services/api');
+                        await removeToken();
+                        navigation.reset({ index: 0, routes: [{ name: 'Welcome' }] });
+                    }}
+                >
+                    <Text style={[styles.settingLabel, { color: colors.primary, fontWeight: '600' }]}>{tr.logOut}</Text>
+                    <Ionicons name="log-out-outline" size={20} color={colors.primary} />
                 </TouchableOpacity>
                 <View style={styles.divider} />
             </View>
@@ -90,20 +113,20 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({ navigation }) => {
                 <TouchableOpacity style={langS.overlay} activeOpacity={1} onPress={() => setShowLanguagePicker(false)}>
                     <View style={langS.sheet}>
                         <View style={langS.header}>
-                            <Text style={langS.sheetTitle}>Мова</Text>
+                            <Text style={langS.sheetTitle}>{tr.language}</Text>
                             <TouchableOpacity onPress={() => setShowLanguagePicker(false)}>
                                 <Ionicons name="close" size={24} color={colors.text} />
                             </TouchableOpacity>
                         </View>
-                        {LANGUAGES.map((lang) => (
+                        {LANGUAGES.map((item) => (
                             <TouchableOpacity
-                                key={lang.value}
+                                key={item.value}
                                 style={langS.option}
-                                onPress={() => { setLanguage(lang.value as 'uk' | 'en'); setShowLanguagePicker(false); }}
+                                onPress={() => handleLanguageChange(item.value as 'uk' | 'en')}
                             >
-                                <Text style={[langS.optionText, language === lang.value && langS.optionTextActive]}>{lang.label}</Text>
-                                <View style={[langS.radio, language === lang.value && langS.radioActive]}>
-                                    {language === lang.value && <Ionicons name="checkmark" size={14} color="#fff" />}
+                                <Text style={[langS.optionText, lang === item.value && langS.optionTextActive]}>{item.label}</Text>
+                                <View style={[langS.radio, lang === item.value && langS.radioActive]}>
+                                    {lang === item.value && <Ionicons name="checkmark" size={14} color="#fff" />}
                                 </View>
                             </TouchableOpacity>
                         ))}

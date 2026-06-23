@@ -20,14 +20,14 @@ import { useEvents } from '../../context/EventsContext';
 
 const STATUS_BAR_H = Platform.OS === 'android' ? StatusBar.currentHeight || 30 : 50;
 
-const MONTHS_UA = ['Січень', 'Лютий', 'Березень', 'Квітень', 'Травень', 'Червень', 'Липень', 'Серпень', 'Вересень', 'Жовтень', 'Листопад', 'Грудень'];
-const WEEK_DAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+const MONTHS_UA = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 
 const REMINDER_OPTIONS = [
-    { label: 'Нагадати за 15 хв до початку заходу', value: '15хв' },
-    { label: 'Нагадати за 30 хв до початку заходу', value: '30хв' },
-    { label: 'Нагадати за 1 год до початку заходу', value: '1 год' },
-    { label: 'Нагадати за 1 день до початку заходу', value: '1 день' },
+    { label: 'Remind 15 min before event', value: '15min' },
+    { label: 'Remind 30 min before event', value: '30min' },
+    { label: 'Remind 1 hr before event', value: '1hr' },
+    { label: 'Remind 1 day before event', value: '1day' },
 ];
 
 const CATEGORIES = [
@@ -114,7 +114,7 @@ const TimePicker: React.FC<{
         <Modal visible={visible} transparent animationType="fade">
             <View style={tpS.overlay}>
                 <View style={tpS.card}>
-                    <Text style={tpS.title}>Оберіть час</Text>
+                    <Text style={tpS.title}>Select time</Text>
                     <View style={tpS.timeRow}>
                         <View style={tpS.timeBox}>
                             <TouchableOpacity onPress={() => setH((h + 1) % 24)}><Ionicons name="chevron-up" size={22} color={colors.textSecondary} /></TouchableOpacity>
@@ -133,7 +133,7 @@ const TimePicker: React.FC<{
                         </View>
                     </View>
                     <View style={tpS.actions}>
-                        <TouchableOpacity onPress={onClose}><Text style={tpS.cancelText}>СКАСУВАТИ</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={onClose}><Text style={tpS.cancelText}>CANCEL</Text></TouchableOpacity>
                         <TouchableOpacity onPress={() => { onSelect(h, m); onClose(); }}><Text style={tpS.okText}>OK</Text></TouchableOpacity>
                     </View>
                 </View>
@@ -176,9 +176,9 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
     const [timeH, setTimeH] = useState(parsedH);
     const [timeM, setTimeM] = useState(parsedM);
     const [age, setAge] = useState(event.ageRestriction ?? 0);
-    const [category, setCategory] = useState(event.category || 'Активний відпочинок');
+    const [category, setCategory] = useState(event.category || 'Active Recreation');
     const [coverImage, setCoverImage] = useState(event.image || 'https://picsum.photos/id/452/800/400');
-    const [reminder, setReminder] = useState(event.reminder || '30хв');
+    const [reminder, setReminder] = useState(event.reminder || '30min');
 
     const [showCalendar, setShowCalendar] = useState(false);
     const [showTimePicker, setShowTimePicker] = useState(false);
@@ -208,15 +208,15 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
             ageRestriction: age,
             reminder,
         });
-        Alert.alert('Збережено', 'Зміни збережено успішно');
+        Alert.alert('Saved', 'Changes saved successfully');
         navigation.goBack();
     };
 
     const handleDelete = () => {
         setShowMoreMenu(false);
-        Alert.alert('Скасувати подію?', 'Ви впевнені?', [
-            { text: 'Ні', style: 'cancel' },
-            { text: 'Так', style: 'destructive', onPress: () => { deleteMyEvent(event.id); navigation.goBack(); } },
+        Alert.alert('Cancel event?', 'Are you sure?', [
+            { text: 'No', style: 'cancel' },
+            { text: 'Yes', style: 'destructive', onPress: () => { deleteMyEvent(event.id); navigation.goBack(); } },
         ]);
     };
 
@@ -234,7 +234,7 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
                     <Ionicons name="arrow-back" size={24} color="#fff" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Захід</Text>
+                <Text style={styles.headerTitle}>Event</Text>
                 <TouchableOpacity onPress={() => setShowMoreMenu(true)} style={styles.moreBtn}>
                     <Ionicons name="ellipsis-horizontal" size={24} color="#fff" />
                 </TouchableOpacity>
@@ -252,49 +252,49 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
                 <View style={styles.form}>
                     {/* Title */}
                     <View style={styles.titleRow}>
-                        <TextInput style={styles.titleInput} value={title} onChangeText={setTitle} placeholder="Назва події" placeholderTextColor={colors.mediumGray} />
+                        <TextInput style={styles.titleInput} value={title} onChangeText={setTitle} placeholder="Event title" placeholderTextColor={colors.mediumGray} />
                         <TouchableOpacity><Ionicons name="pencil-outline" size={20} color={colors.primary} /></TouchableOpacity>
                     </View>
                     <View style={styles.divider} />
 
                     {/* Description */}
                     <View style={styles.fieldRow}>
-                        <Text style={styles.fieldLabel}>Опис</Text>
+                        <Text style={styles.fieldLabel}>Description</Text>
                         <TextInput style={styles.fieldValue} value={description} onChangeText={setDescription} multiline />
                     </View>
                     <View style={styles.divider} />
 
                     {/* Date — tappable */}
                     <TouchableOpacity style={styles.fieldRow} onPress={() => setShowCalendar(true)}>
-                        <Text style={styles.fieldLabel}>Дата</Text>
+                        <Text style={styles.fieldLabel}>Date</Text>
                         <Text style={styles.fieldValueText}>{dateDisplay}</Text>
                     </TouchableOpacity>
                     <View style={styles.divider} />
 
                     {/* Time — tappable */}
                     <TouchableOpacity style={styles.fieldRow} onPress={() => setShowTimePicker(true)}>
-                        <Text style={styles.fieldLabel}>Час</Text>
+                        <Text style={styles.fieldLabel}>Time</Text>
                         <Text style={styles.fieldValueText}>{timeDisplay}</Text>
                     </TouchableOpacity>
                     <View style={styles.divider} />
 
                     {/* Location */}
                     <TouchableOpacity style={styles.fieldRow} onPress={() => navigation.navigate('LocationPicker')}>
-                        <Text style={styles.fieldLabel}>Локація</Text>
-                        <Text style={styles.fieldValueText}>{event.location || 'пл. Набережна, Дніпро'}</Text>
+                        <Text style={styles.fieldLabel}>Location</Text>
+                        <Text style={styles.fieldValueText}>{event.location || 'Embankment, Dnipro'}</Text>
                     </TouchableOpacity>
                     <View style={styles.divider} />
 
                     {/* Reminder — tappable */}
                     <TouchableOpacity style={styles.fieldRow} onPress={() => setShowReminderPicker(true)}>
-                        <Text style={styles.fieldLabel}>Нагадування</Text>
-                        <Text style={styles.fieldValueText}>за {reminder}</Text>
+                        <Text style={styles.fieldLabel}>Reminder</Text>
+                        <Text style={styles.fieldValueText}>{reminder} before</Text>
                     </TouchableOpacity>
                     <View style={styles.divider} />
 
                     {/* Participants */}
                     <View style={styles.fieldRow}>
-                        <Text style={styles.fieldLabel}>Учасники</Text>
+                        <Text style={styles.fieldLabel}>Participants</Text>
                         <View style={styles.avatarsRow}>
                             {['#FFD54F', '#F48FB1', '#4DD0E1', '#CE93D8', '#A5D6A7', '#FFAB91'].map((c, i) => (
                                 <View key={i} style={[styles.miniAvatar, { backgroundColor: c, marginLeft: i > 0 ? -6 : 0 }]} />
@@ -305,14 +305,14 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
 
                     {/* Age — tappable */}
                     <TouchableOpacity style={styles.fieldRow} onPress={() => setShowAgePicker(true)}>
-                        <Text style={styles.fieldLabel}>Вік</Text>
-                        <Text style={styles.fieldValueText}>{age === 0 ? 'Без обмежень' : `+${age}`}</Text>
+                        <Text style={styles.fieldLabel}>Age</Text>
+                        <Text style={styles.fieldValueText}>{age === 0 ? 'No restriction' : `+${age}`}</Text>
                     </TouchableOpacity>
                     <View style={styles.divider} />
 
                     {/* Category — tappable */}
                     <TouchableOpacity style={styles.fieldRow} onPress={() => setShowCategoryPicker(true)}>
-                        <Text style={styles.fieldLabel}>Категорія</Text>
+                        <Text style={styles.fieldLabel}>Category</Text>
                         <View style={styles.categoryChip}>
                             <Text style={styles.categoryChipText}>{category}</Text>
                         </View>
@@ -321,7 +321,7 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
                     {/* Pro banner */}
                     <View style={styles.proBanner}>
                         <Text style={styles.proText}>
-                            Активуй функцію <Text style={{ color: colors.primary, fontWeight: '700' }}>Super</Text>, аби входити у ТОП заходів цього тижня разом із{' '}
+                            Activate the <Text style={{ color: colors.primary, fontWeight: '700' }}>Super</Text> feature to appear in the TOP events of the week with{' '}
                             <Text style={{ color: colors.primary, fontWeight: '700' }}>ConAmigos Pro</Text>.
                         </Text>
                     </View>
@@ -331,7 +331,7 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
             {/* Bottom */}
             <View style={styles.bottomWrap}>
                 <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-                    <Text style={styles.saveBtnText}>Зберегти зміни</Text>
+                    <Text style={styles.saveBtnText}>Save Changes</Text>
                 </TouchableOpacity>
             </View>
 
@@ -343,14 +343,14 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
             <Modal visible={showAgePicker} transparent animationType="fade">
                 <View style={ageS.overlay}>
                     <View style={ageS.card}>
-                        <Text style={ageS.title}>Обмеження за віком</Text>
+                        <Text style={ageS.title}>Age Restriction</Text>
                         {AGE_OPTIONS.map((a) => (
                             <TouchableOpacity key={a} style={[ageS.option, age === a && ageS.optionActive]} onPress={() => { setAge(a); setShowAgePicker(false); }}>
-                                <Text style={[ageS.optionText, age === a && ageS.optionTextActive]}>{a === 0 ? 'Без обмежень' : `+${a}`}</Text>
+                                <Text style={[ageS.optionText, age === a && ageS.optionTextActive]}>{a === 0 ? 'No restriction' : `+${a}`}</Text>
                                 {age === a && <Ionicons name="checkmark" size={20} color={colors.primary} />}
                             </TouchableOpacity>
                         ))}
-                        <TouchableOpacity onPress={() => setShowAgePicker(false)} style={ageS.cancelBtn}><Text style={ageS.cancelText}>Скасувати</Text></TouchableOpacity>
+                        <TouchableOpacity onPress={() => setShowAgePicker(false)} style={ageS.cancelBtn}><Text style={ageS.cancelText}>Cancel</Text></TouchableOpacity>
                     </View>
                 </View>
             </Modal>
@@ -360,16 +360,16 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
                 <TouchableOpacity style={moreS.overlay} activeOpacity={1} onPress={() => setShowMoreMenu(false)}>
                     <View style={moreS.sheet}>
                         <View style={moreS.header}>
-                            <Text style={moreS.sheetTitle}>Більше</Text>
+                            <Text style={moreS.sheetTitle}>More</Text>
                             <TouchableOpacity onPress={() => setShowMoreMenu(false)}><Ionicons name="close" size={24} color={colors.text} /></TouchableOpacity>
                         </View>
                         <TouchableOpacity style={moreS.option} onPress={handleShare}>
                             <Ionicons name="share-social-outline" size={22} color={colors.text} />
-                            <Text style={moreS.optionText}>Поділитись</Text>
+                            <Text style={moreS.optionText}>Share</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={moreS.option} onPress={handleDelete}>
                             <Ionicons name="trash-outline" size={22} color={colors.primary} />
-                            <Text style={[moreS.optionText, { color: colors.primary }]}>Скасувати</Text>
+                            <Text style={[moreS.optionText, { color: colors.primary }]}>Cancel event</Text>
                         </TouchableOpacity>
                         <View style={moreS.indicator} />
                     </View>
@@ -405,12 +405,12 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
                         <TouchableOpacity onPress={() => setShowCategoryPicker(false)}>
                             <Ionicons name="arrow-back" size={24} color="#fff" />
                         </TouchableOpacity>
-                        <Text style={catS.headerTitle}>Інтереси</Text>
+                        <Text style={catS.headerTitle}>Interests</Text>
                         <View style={{ width: 24 }} />
                     </View>
 
                     <View style={catS.body}>
-                        <Text style={catS.subtitle}>Оберіть цікаві вам категорії</Text>
+                        <Text style={catS.subtitle}>Choose categories that interest you</Text>
                         <View style={catS.chipsWrap}>
                             {CATEGORIES.map((cat) => (
                                 <TouchableOpacity
@@ -427,7 +427,7 @@ const EventDetailScreen: React.FC<EventDetailScreenProps> = ({ navigation, route
 
                     <View style={catS.bottomWrap}>
                         <TouchableOpacity style={catS.saveBtn} onPress={() => setShowCategoryPicker(false)} activeOpacity={0.85}>
-                            <Text style={catS.saveBtnText}>Зберегти зміни</Text>
+                            <Text style={catS.saveBtnText}>Save Changes</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

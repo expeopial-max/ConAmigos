@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -7,14 +7,17 @@ import {
     Platform,
     ScrollView,
     StatusBar,
+    Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import CustomInput from '../../components/ui/CustomInput';
 import CustomButton from '../../components/ui/CustomButton';
 import SocialButtons from '../../components/ui/SocialButtons';
 import AuthFooterLink from '../../components/ui/AuthFooterLink';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
+import { apiRegister, apiGoogleAuth, saveToken } from '../../services/api';
 
 interface SignUpScreenProps {
     navigation: any;
@@ -31,6 +34,35 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
         confirmPassword?: string;
     }>({});
     const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
+
+    useEffect(() => {
+        GoogleSignin.configure({
+            androidClientId: process.env.EXPO_PUBLIC_ANDROID_CLIENT_ID,
+        });
+    }, []);
+
+    const handleGoogleSignIn = async () => {
+        setGoogleLoading(true);
+        try {
+            await GoogleSignin.hasPlayServices();
+            const userInfo = await GoogleSignin.signIn();
+            const idToken = userInfo.data?.idToken ?? (userInfo as any).idToken;
+            if (!idToken) throw new Error('No ID token');
+
+            const data = await apiGoogleAuth(idToken);
+            if (data.token) {
+                await saveToken(data.token);
+            }
+            navigation.navigate('ChooseLanguage');
+        } catch (error: any) {
+            if (error.code === statusCodes.SIGN_IN_CANCELLED) return;
+            if (error.code === statusCodes.IN_PROGRESS) return;
+            Alert.alert('Google Sign-In Error', error.message || 'Something went wrong');
+        } finally {
+            setGoogleLoading(false);
+        }
+    };
 
     const validate = (): boolean => {
         const newErrors: {
@@ -66,10 +98,18 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
 
         setLoading(true);
         try {
-            // TODO: Implement actual registration API call
+            const data = await apiRegister('User', email.trim().toLowerCase(), password, 18);
+            if (data.token) {
+                await saveToken(data.token);
+            }
             navigation.navigate('ChooseLanguage');
-        } catch (error) {
-            console.error(error);
+        } catch (error: any) {
+            const msg = error.message || '';
+            if (msg.includes('існує') || msg.includes('email')) {
+                setErrors({ email: 'This email is already registered' });
+            } else {
+                setErrors({ general: msg || 'Registration error' } as any);
+            }
         } finally {
             setLoading(false);
         }
@@ -148,7 +188,7 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
                 />
 
                 {/* Social Registration */}
-                <SocialButtons label="Or Register with" />
+                <SocialButtons label="Or Register with" onGooglePress={handleGoogleSignIn} />
 
                 {/* Footer Link */}
                 <AuthFooterLink

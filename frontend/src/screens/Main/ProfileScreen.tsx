@@ -13,17 +13,9 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
 import { useProfile } from '../../context/ProfileContext';
+import { t, Lang } from '../../i18n/translations';
 
 const STATUS_BAR_H = Platform.OS === 'android' ? StatusBar.currentHeight || 30 : 50;
-
-const MENU_ITEMS = [
-    { icon: 'notifications-outline' as const, label: 'Сповіщення', badge: 3, route: 'Notifications' },
-    { icon: 'people-outline' as const, label: 'Мої заходи', route: null },
-    { icon: 'pricetags-outline' as const, label: 'Плани підписки', route: null },
-    { icon: 'settings-outline' as const, label: 'Налаштування', route: 'Settings' },
-    { icon: 'shield-checkmark-outline' as const, label: 'Політика конфіденційності', route: null },
-    { icon: 'help-circle-outline' as const, label: 'Допомога та підтримка', route: null },
-];
 
 interface ProfileScreenProps {
     navigation: any;
@@ -31,6 +23,15 @@ interface ProfileScreenProps {
 
 const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
     const { profile, updateProfile } = useProfile();
+    const tr = t((profile.language as Lang) || 'en');
+
+    const MENU_ITEMS = [
+        { icon: 'people-outline' as const, label: tr.myEvents, route: null },
+        { icon: 'pricetags-outline' as const, label: tr.subscriptionPlans, route: 'Subscription' },
+        { icon: 'settings-outline' as const, label: tr.settings, route: 'Settings' },
+        { icon: 'shield-checkmark-outline' as const, label: tr.privacyPolicy, route: 'PrivacyPolicy' },
+        { icon: 'help-circle-outline' as const, label: tr.helpSupport, route: 'Help' },
+    ];
 
     const pickAvatar = async () => {
         try {
@@ -45,7 +46,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                 updateProfile({ avatar: result.assets[0].uri });
             }
         } catch (e) {
-            Alert.alert('Помилка', 'Не вдалось обрати зображення');
+            Alert.alert('Error', 'Could not select image');
         }
     };
 
@@ -56,9 +57,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
     };
 
     const handleLogout = () => {
-        Alert.alert('Вийти', 'Ви впевнені, що хочете вийти?', [
-            { text: 'Ні', style: 'cancel' },
-            { text: 'Так', style: 'destructive', onPress: () => navigation.navigate('Welcome') },
+        Alert.alert(tr.logOutConfirmTitle, tr.logOutConfirmMsg, [
+            { text: tr.no, style: 'cancel' },
+            { text: tr.yes, style: 'destructive', onPress: () => navigation.navigate('Welcome') },
         ]);
     };
 
@@ -71,7 +72,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
                     <Ionicons name="arrow-back" size={24} color="#fff" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Профіль</Text>
+                <Text style={styles.headerTitle}>{tr.profile}</Text>
                 <TouchableOpacity onPress={() => navigation.navigate('ProfileEdit')} style={styles.editBtn}>
                     <Ionicons name="create-outline" size={22} color="#fff" />
                 </TouchableOpacity>
@@ -116,10 +117,24 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                     ))}
                 </View>
 
+                {/* Admin Panel button — visible only for admins */}
+                {(profile as any).isAdmin && (
+                    <View style={styles.adminSection}>
+                        <TouchableOpacity
+                            style={styles.adminBtn}
+                            onPress={() => navigation.navigate('Admin')}
+                            activeOpacity={0.8}
+                        >
+                            <Ionicons name="shield-outline" size={18} color="#fff" />
+                            <Text style={styles.adminBtnText}>{tr.adminPanel}</Text>
+                        </TouchableOpacity>
+                    </View>
+                )}
+
                 {/* Logout */}
                 <View style={styles.logoutSection}>
                     <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout} activeOpacity={0.7}>
-                        <Text style={styles.logoutText}>Вийти</Text>
+                        <Text style={styles.logoutText}>{tr.logOut}</Text>
                     </TouchableOpacity>
                 </View>
             </ScrollView>
@@ -199,7 +214,18 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     badgeText: { color: '#fff', fontSize: 11, fontWeight: '700', fontFamily: 'Roboto_700Bold' },
-    logoutSection: { paddingHorizontal: 20, paddingTop: 30, paddingBottom: 40 },
+    adminSection: { paddingHorizontal: 20, paddingTop: 16 },
+    adminBtn: {
+        backgroundColor: '#1A1A2E',
+        borderRadius: 14,
+        paddingVertical: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+    },
+    adminBtnText: { color: '#fff', fontWeight: '700', fontSize: 15, fontFamily: 'Montserrat_700Bold' },
+    logoutSection: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
     logoutBtn: {
         borderWidth: 1.5,
         borderColor: colors.primary,

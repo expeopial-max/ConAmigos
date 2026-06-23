@@ -1,19 +1,16 @@
 import React from 'react';
-import { View, TouchableOpacity, Text, StyleSheet, Image } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { View, TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
 
 interface SocialButtonsProps {
     label?: string;
     onGooglePress?: () => void;
-    onApplePress?: () => void;
 }
 
 const SocialButtons: React.FC<SocialButtonsProps> = ({
     label = 'Or Register with',
     onGooglePress,
-    onApplePress,
 }) => {
     return (
         <View style={styles.container}>
@@ -25,13 +22,6 @@ const SocialButtons: React.FC<SocialButtonsProps> = ({
                     activeOpacity={0.7}
                 >
                     <Text style={styles.socialIcon}>G</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                    style={styles.socialButton}
-                    onPress={onApplePress}
-                    activeOpacity={0.7}
-                >
-                    <Ionicons name="logo-apple" size={24} color={colors.black} />
                 </TouchableOpacity>
             </View>
         </View>

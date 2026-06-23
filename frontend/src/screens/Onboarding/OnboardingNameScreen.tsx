@@ -21,7 +21,7 @@ interface OnboardingNameScreenProps {
 }
 
 const OnboardingNameScreen: React.FC<OnboardingNameScreenProps> = ({ navigation, route }) => {
-    const language = route.params?.language || 'uk';
+    const language = route.params?.language || 'en';
     const isUk = language === 'uk';
     const { updateProfile } = useProfile();
     const [name, setName] = useState('');

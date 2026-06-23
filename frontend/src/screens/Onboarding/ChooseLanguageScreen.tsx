@@ -22,7 +22,7 @@ interface ChooseLanguageScreenProps {
 }
 
 const ChooseLanguageScreen: React.FC<ChooseLanguageScreenProps> = ({ navigation }) => {
-    const [selected, setSelected] = useState<'uk' | 'en'>('uk');
+    const [selected, setSelected] = useState<'uk' | 'en'>('en');
 
     const isUk = selected === 'uk';
 

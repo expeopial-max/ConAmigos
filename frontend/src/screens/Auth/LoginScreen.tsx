@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -8,14 +8,17 @@ import {
     Platform,
     ScrollView,
     StatusBar,
+    Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import CustomInput from '../../components/ui/CustomInput';
 import CustomButton from '../../components/ui/CustomButton';
 import SocialButtons from '../../components/ui/SocialButtons';
 import AuthFooterLink from '../../components/ui/AuthFooterLink';
 import { colors } from '../../theme/colors';
 import { typography } from '../../theme/typography';
+import { apiLogin, apiGoogleAuth, saveToken } from '../../services/api';
 
 interface LoginScreenProps {
     navigation: any;
@@ -26,8 +29,37 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
-    const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+    const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
     const [loading, setLoading] = useState(false);
+    const [googleLoading, setGoogleLoading] = useState(false);
+
+    useEffect(() => {
+        GoogleSignin.configure({
+            androidClientId: process.env.EXPO_PUBLIC_ANDROID_CLIENT_ID,
+        });
+    }, []);
+
+    const handleGoogleSignIn = async () => {
+        setGoogleLoading(true);
+        try {
+            await GoogleSignin.hasPlayServices();
+            const userInfo = await GoogleSignin.signIn();
+            const idToken = userInfo.data?.idToken ?? (userInfo as any).idToken;
+            if (!idToken) throw new Error('No ID token');
+
+            const data = await apiGoogleAuth(idToken);
+            if (data.token) {
+                await saveToken(data.token);
+            }
+            navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
+        } catch (error: any) {
+            if (error.code === statusCodes.SIGN_IN_CANCELLED) return;
+            if (error.code === statusCodes.IN_PROGRESS) return;
+            Alert.alert('Google Sign-In Error', error.message || 'Something went wrong');
+        } finally {
+            setGoogleLoading(false);
+        }
+    };
 
     const validate = (): boolean => {
         const newErrors: { email?: string; password?: string } = {};
@@ -52,14 +84,22 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
         if (!validate()) return;
 
         setLoading(true);
+        setErrors({});
         try {
-            // TODO: Implement actual login API call
-            navigation.reset({
-                index: 0,
-                routes: [{ name: 'Main' }],
-            });
-        } catch (error) {
-            console.error(error);
+            const data = await apiLogin(email.trim().toLowerCase(), password);
+            if (data.token) {
+                await saveToken(data.token);
+            }
+            navigation.reset({ index: 0, routes: [{ name: 'Main' }] });
+        } catch (error: any) {
+            const msg = error.message || '';
+            if (msg.includes('пароль') || msg.includes('password')) {
+                setErrors({ password: 'Incorrect password' });
+            } else if (msg.includes('дані') || msg.includes('email') || msg.includes('знайдено')) {
+                setErrors({ email: 'User not found' });
+            } else {
+                setErrors({ email: msg || 'Login error. Check your connection.' });
+            }
         } finally {
             setLoading(false);
         }
@@ -146,7 +186,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                 />
 
                 {/* Social Login */}
-                <SocialButtons label="Or Login with" />
+                <SocialButtons label="Or Login with" onGooglePress={handleGoogleSignIn} />
 
                 {/* Footer Link */}
                 <AuthFooterLink

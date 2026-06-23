@@ -1,5 +1,23 @@
 const mongoose = require('mongoose');
 
+const reviewSchema = new mongoose.Schema({
+  user: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'User',
+    required: true,
+  },
+  rating: {
+    type: Number,
+    required: true,
+    min: 1,
+    max: 5,
+  },
+  comment: {
+    type: String,
+    default: '',
+  },
+}, { timestamps: true });
+
 const eventSchema = new mongoose.Schema({
   title: {
     type: String,
@@ -14,11 +32,11 @@ const eventSchema = new mongoose.Schema({
     required: true,
   },
   startTime: {
-    type: String, // "15:00"
+    type: String, 
     default: '',
   },
   endTime: {
-    type: String, // "16:00"
+    type: String, 
     default: '',
   },
   location: {
@@ -31,7 +49,7 @@ const eventSchema = new mongoose.Schema({
     required: true,
   },
   coverImage: {
-    type: String, // URL or base64
+    type: String, 
     default: '',
   },
   maxParticipants: {
@@ -40,7 +58,7 @@ const eventSchema = new mongoose.Schema({
   },
   ageRestriction: {
     type: Number,
-    default: 0, // 0 = no restriction, 18, 21, etc.
+    default: 0, 
   },
   organizer: {
     type: mongoose.Schema.Types.ObjectId,
@@ -51,10 +69,29 @@ const eventSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
   }],
+  status: {
+    type: String,
+    enum: ['active', 'cancelled', 'completed'],
+    default: 'active',
+  },
+  reviews: [reviewSchema],
+  avgRating: {
+    type: Number,
+    default: 0,
+  },
   isActive: {
     type: Boolean,
     default: true,
   },
+  participantsCount: {
+    type: Number,
+    default: 0,
+  },
 }, { timestamps: true });
+
+eventSchema.pre('save', function(next) {
+  this.participantsCount = this.participants.length;
+  next();
+});
 
 module.exports = mongoose.model('Event', eventSchema);

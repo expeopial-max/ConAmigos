@@ -11,6 +11,7 @@ import {
     Platform,
     Alert,
     Modal,
+    ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../../theme/colors';
@@ -19,8 +20,8 @@ import { useProfile } from '../../context/ProfileContext';
 const STATUS_BAR_H = Platform.OS === 'android' ? StatusBar.currentHeight || 30 : 50;
 
 const CATEGORIES = [
-    'Посиденьки', 'Активний відпочинок', 'Концерт',
-    'На природі', 'Вечірка', 'Культурний відпочинок',
+    'Hangout', 'Active Recreation', 'Concert',
+    'Nature', 'Party', 'Cultural Event',
 ];
 
 interface ProfileEditScreenProps {
@@ -28,12 +29,13 @@ interface ProfileEditScreenProps {
 }
 
 const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => {
-    const { profile, updateProfile } = useProfile();
+    const { profile, updateProfile, loading } = useProfile();
     const [name, setName] = useState(profile.name);
     const [email, setEmail] = useState(profile.email);
     const [phone, setPhone] = useState(profile.phone);
     const [age, setAge] = useState(profile.age);
     const [city, setCity] = useState(profile.city);
+    const [bio, setBio] = useState(profile.bio || '');
     const [interests, setInterests] = useState<string[]>([...profile.interests]);
     const [avatar, setAvatar] = useState(profile.avatar);
 
@@ -50,7 +52,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
                 setAvatar(result.assets[0].uri);
             }
         } catch (e) {
-            Alert.alert('Помилка', 'Не вдалось обрати зображення');
+            Alert.alert('Error', 'Could not select image');
         }
     };
     const [showInterestsPicker, setShowInterestsPicker] = useState(false);
@@ -61,10 +63,18 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
         );
     };
 
-    const handleSave = () => {
-        updateProfile({ name, email, phone, age, city, interests, avatar });
-        Alert.alert('Збережено', 'Профіль оновлено');
-        navigation.goBack();
+    const handleSave = async () => {
+        if (!name.trim()) {
+            Alert.alert('Error', 'Name cannot be empty');
+            return;
+        }
+        try {
+            await updateProfile({ name, email, phone, age, city, bio, interests, avatar });
+            Alert.alert('Saved ✓', 'Profile updated');
+            navigation.goBack();
+        } catch {
+            Alert.alert('Error', 'Could not save profile. Check your connection.');
+        }
     };
 
     return (
@@ -76,7 +86,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
                     <Ionicons name="arrow-back" size={24} color="#fff" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Профіль</Text>
+                <Text style={styles.headerTitle}>Profile</Text>
                 <View style={{ width: 24 }} />
             </View>
 
@@ -95,7 +105,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
 
                 <View style={styles.form}>
                     {/* Name */}
-                    <Text style={styles.label}>Ім'я</Text>
+                    <Text style={styles.label}>Name</Text>
                     <View style={styles.inputWrap}>
                         <TextInput style={styles.input} value={name} onChangeText={setName} />
                     </View>
@@ -113,13 +123,13 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
                     </View>
 
                     {/* Age */}
-                    <Text style={styles.label}>Вік</Text>
+                    <Text style={styles.label}>Age</Text>
                     <View style={styles.inputWrap}>
                         <TextInput style={styles.input} value={age} onChangeText={setAge} keyboardType="numeric" />
                     </View>
 
                     {/* City */}
-                    <Text style={styles.label}>Місто</Text>
+                    <Text style={styles.label}>City</Text>
                     <View style={styles.inputWrap}>
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                             <Ionicons name="location" size={16} color={colors.textSecondary} />
@@ -128,7 +138,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
                     </View>
 
                     {/* Interests */}
-                    <Text style={styles.label}>Інтереси</Text>
+                    <Text style={styles.label}>Interests</Text>
                     <TouchableOpacity style={styles.interestsRow} onPress={() => setShowInterestsPicker(true)} activeOpacity={0.7}>
                         <View style={styles.interestChips}>
                             {interests.map((cat) => (
@@ -143,10 +153,13 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
                     {/* Actions */}
                     <View style={styles.actionsRow}>
                         <TouchableOpacity style={styles.cancelBtn} onPress={() => navigation.goBack()} activeOpacity={0.7}>
-                            <Text style={styles.cancelBtnText}>Скасувати</Text>
+                            <Text style={styles.cancelBtnText}>Cancel</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.saveBtn} onPress={handleSave} activeOpacity={0.85}>
-                            <Text style={styles.saveBtnText}>Зберегти</Text>
+                        <TouchableOpacity style={[styles.saveBtn, loading && { opacity: 0.7 }]} onPress={handleSave} activeOpacity={0.85} disabled={loading}>
+                            {loading
+                                ? <ActivityIndicator color="#fff" />
+                                : <Text style={styles.saveBtnText}>Save</Text>
+                            }
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -160,11 +173,11 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
                         <TouchableOpacity onPress={() => setShowInterestsPicker(false)}>
                             <Ionicons name="arrow-back" size={24} color="#fff" />
                         </TouchableOpacity>
-                        <Text style={intS.headerTitle}>Інтереси</Text>
+                        <Text style={intS.headerTitle}>Interests</Text>
                         <View style={{ width: 24 }} />
                     </View>
                     <View style={intS.body}>
-                        <Text style={intS.subtitle}>Оберіть цікаві вам категорії</Text>
+                        <Text style={intS.subtitle}>Choose categories that interest you</Text>
                         <View style={intS.chipsWrap}>
                             {CATEGORIES.map((cat) => (
                                 <TouchableOpacity
@@ -180,7 +193,7 @@ const ProfileEditScreen: React.FC<ProfileEditScreenProps> = ({ navigation }) => 
                     </View>
                     <View style={intS.bottomWrap}>
                         <TouchableOpacity style={intS.saveBtn} onPress={() => setShowInterestsPicker(false)} activeOpacity={0.85}>
-                            <Text style={intS.saveBtnText}>Зберегти зміни</Text>
+                            <Text style={intS.saveBtnText}>Save Changes</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

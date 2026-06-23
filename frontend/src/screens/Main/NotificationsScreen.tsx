@@ -25,14 +25,14 @@ interface NotificationItem {
 
 const NOTIFICATIONS: { section: string; items: NotificationItem[] }[] = [
     {
-        section: 'Сьогодні',
+        section: 'Today',
         items: [
             {
                 id: '1',
                 avatar: 'https://picsum.photos/id/64/100/100',
                 text: ' assigned you to ',
                 boldText: 'Daily deadlines',
-                time: '15хв тому',
+                time: '15 min ago',
                 hasActions: true,
             },
             {
@@ -40,44 +40,44 @@ const NOTIFICATIONS: { section: string; items: NotificationItem[] }[] = [
                 avatar: 'https://picsum.photos/id/65/100/100',
                 text: 'All tasks in ',
                 boldText: 'Design team brief',
-                time: '1год тому',
+                time: '1 hr ago',
             },
         ],
     },
     {
-        section: 'Вчора',
+        section: 'Yesterday',
         items: [
             {
                 id: '3',
                 avatar: 'https://picsum.photos/id/91/100/100',
-                text: ' успішно було створено AI.',
-                boldText: 'Зустріч з клієнтами',
+                text: ' was successfully created by AI.',
+                boldText: 'Meeting with clients',
                 time: '10:08 PM',
             },
             {
                 id: '4',
                 avatar: 'https://picsum.photos/id/177/100/100',
-                text: 'Ви погодили доєднатись до ',
-                boldText: 'Третій тиждень презентації',
+                text: 'You agreed to join ',
+                boldText: 'Third week presentation',
                 time: '09:00 AM',
             },
         ],
     },
     {
-        section: 'Листопад 23',
+        section: 'November 23',
         items: [
             {
                 id: '5',
                 avatar: 'https://picsum.photos/id/219/100/100',
-                text: 'Усі завдання у ',
-                boldText: 'Майстерня для новачків',
+                text: 'All tasks in ',
+                boldText: 'Beginners Workshop',
                 time: '04:45 PM',
             },
             {
                 id: '6',
                 avatar: 'https://picsum.photos/id/237/100/100',
-                text: 'Не забувайте, що у вас є розклад: ',
-                boldText: 'Написати Тетяні',
+                text: 'Don\'t forget that you have a schedule: ',
+                boldText: 'Write to Tatiana',
                 time: '02:30 PM',
             },
         ],
@@ -98,7 +98,7 @@ const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ navigation })
                 <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
                     <Ionicons name="arrow-back" size={24} color="#fff" />
                 </TouchableOpacity>
-                <Text style={styles.headerTitle}>Сповіщення</Text>
+                <Text style={styles.headerTitle}>Notifications</Text>
                 <View style={{ width: 24 }} />
             </View>
 
@@ -132,7 +132,7 @@ const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ navigation })
                                             <>
                                                 {item.text}
                                                 <Text style={{ fontWeight: '700' }}>{item.boldText}</Text>
-                                                {'\nпозначено як виконане.'}
+                                                {'\nmarked as completed.'}
                                             </>
                                         ) : item.id === '6' ? (
                                             <>
@@ -151,10 +151,10 @@ const NotificationsScreen: React.FC<NotificationsScreenProps> = ({ navigation })
                                     {item.hasActions && (
                                         <View style={styles.actionsRow}>
                                             <TouchableOpacity style={styles.declineBtn} activeOpacity={0.7}>
-                                                <Text style={styles.declineBtnText}>Відхилити</Text>
+                                                <Text style={styles.declineBtnText}>Decline</Text>
                                             </TouchableOpacity>
                                             <TouchableOpacity style={styles.acceptBtn} activeOpacity={0.85}>
-                                                <Text style={styles.acceptBtnText}>Прийняти</Text>
+                                                <Text style={styles.acceptBtnText}>Accept</Text>
                                             </TouchableOpacity>
                                         </View>
                                     )}

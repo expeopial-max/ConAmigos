@@ -20,7 +20,7 @@ interface OnboardingAgeScreenProps {
 }
 
 const OnboardingAgeScreen: React.FC<OnboardingAgeScreenProps> = ({ navigation, route }) => {
-    const language = route.params?.language || 'uk';
+    const language = route.params?.language || 'en';
     const isUk = language === 'uk';
     const { updateProfile } = useProfile();
     const [age, setAge] = useState('');

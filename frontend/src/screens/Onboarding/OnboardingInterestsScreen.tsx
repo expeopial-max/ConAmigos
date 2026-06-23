@@ -14,12 +14,12 @@ import { useProfile } from '../../context/ProfileContext';
 const STATUS_BAR_H = Platform.OS === 'android' ? StatusBar.currentHeight || 30 : 50;
 
 const CATEGORIES = [
-    'Посиденьки',
-    'Активний відпочинок',
-    'Концерт',
-    'На природі',
-    'Вечірка',
-    'Культурний відпочинок',
+    'Hangout',
+    'Active Recreation',
+    'Concert',
+    'Nature',
+    'Party',
+    'Cultural Event',
 ];
 
 interface OnboardingInterestsScreenProps {
@@ -28,7 +28,7 @@ interface OnboardingInterestsScreenProps {
 }
 
 const OnboardingInterestsScreen: React.FC<OnboardingInterestsScreenProps> = ({ navigation, route }) => {
-    const language = route.params?.language || 'uk';
+    const language = route.params?.language || 'en';
     const isUk = language === 'uk';
     const { updateProfile } = useProfile();
     const [selected, setSelected] = useState<string[]>([]);

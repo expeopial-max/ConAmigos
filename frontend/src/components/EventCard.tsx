@@ -3,6 +3,12 @@ import { View, Text, Image, StyleSheet, TouchableOpacity, Dimensions } from 'rea
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
 
+export interface Participant {
+  _id: string;
+  name: string;
+  avatar?: string;
+}
+
 export interface EventData {
   id: string;
   title: string;
@@ -18,6 +24,9 @@ export interface EventData {
   endTime?: string;
   dateStr?: string;
   reminder?: string;
+  organizer?: { _id: string; name: string; avatar?: string } | string;
+  participants?: Participant[];
+  maxParticipants?: number;
 }
 
 interface EventCardProps {

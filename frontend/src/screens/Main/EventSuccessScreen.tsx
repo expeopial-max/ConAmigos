@@ -34,9 +34,9 @@ const EventSuccessScreen: React.FC<EventSuccessScreenProps> = ({ navigation }) =
             {/* Content */}
             <View style={styles.content}>
                 <View style={styles.textBlock}>
-                    <Text style={styles.title}>Захід успішно створено</Text>
+                    <Text style={styles.title}>Event created successfully</Text>
                     <Text style={styles.subtitle}>
-                        Вітаємо! Ваш захід був успішно{'\n'}створений. Перегляньте зустріч на{'\n'}головній сторінці.
+                        Congratulations! Your event has been{'\n'}successfully created. View it on{'\n'}the home page.
                     </Text>
                 </View>
 
@@ -51,7 +51,7 @@ const EventSuccessScreen: React.FC<EventSuccessScreenProps> = ({ navigation }) =
                         }
                         activeOpacity={0.85}
                     >
-                        <Text style={styles.viewBtnText}>Переглянути</Text>
+                        <Text style={styles.viewBtnText}>View</Text>
                     </TouchableOpacity>
                     <View style={styles.homeIndicator} />
                 </View>

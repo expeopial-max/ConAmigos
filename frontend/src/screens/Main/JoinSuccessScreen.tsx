@@ -38,10 +38,10 @@ const JoinSuccessScreen: React.FC<JoinSuccessScreenProps> = ({ navigation, route
             <View style={styles.content}>
                 <View style={styles.textWrap}>
                     <Text style={styles.title}>
-                        Ви долучились до заходу{'\n'}"{event.title}"
+                        You joined the event{'\n'}"{event.title}"
                     </Text>
                     <Text style={styles.subtitle}>
-                        Вітаємо! Ви долучились до заходу, перейдіть на головну сторінку, аби переглянути.
+                        Congratulations! You've joined the event. Go to the home page to view it.
                     </Text>
                 </View>
 
@@ -51,7 +51,7 @@ const JoinSuccessScreen: React.FC<JoinSuccessScreenProps> = ({ navigation, route
                         onPress={() => navigation.navigate('Main')}
                         activeOpacity={0.85}
                     >
-                        <Text style={styles.viewBtnText}>Переглянути</Text>
+                        <Text style={styles.viewBtnText}>View</Text>
                     </TouchableOpacity>
                 </View>
             </View>

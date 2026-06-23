@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema({
   email: {
     type: String,
     required: true,
-    unique: true // Пошта не може повторюватись
+    unique: true
   },
   password: {
     type: String,
@@ -16,22 +16,64 @@ const userSchema = new mongoose.Schema({
   },
   age: {
     type: Number,
-    required: true // фільтрації 15-35 років
+    required: true
   },
   city: {
     type: String,
-    default: 'Kyiv'
+    default: 'Dnipro'
+  },
+  bio: {
+    type: String,
+    default: ''
+  },
+  phone: {
+    type: String,
+    default: ''
+  },
+  language: {
+    type: String,
+    enum: ['uk', 'en'],
+    default: 'uk'
+  },
+  notificationsEnabled: {
+    type: Boolean,
+    default: true
+  },
+  isAdmin: {
+    type: Boolean,
+    default: false
+  },
+  isBanned: {
+    type: Boolean,
+    default: false
+  },
+  bannedReason: {
+    type: String,
+    default: ''
+  },
+  subscription: {
+    plan: { type: String, default: 'free' },
+    status: { type: String, enum: ['active', 'expired', 'cancelled', 'none'], default: 'none' },
+    expiresAt: { type: Date, default: null },
   },
   interests: [{
-    type: String // Наприклад: ["Спорт", "Настільні ігри"]
+    type: String
   }],
   avatar: {
-    type: String, // Посилання на картинку
+    type: String,
     default: ''
   },
   created_at: {
     type: Date,
     default: Date.now
+  },
+  resetPasswordToken: {
+    type: String,
+    default: null
+  },
+  resetPasswordExpires: {
+    type: Date,
+    default: null
   }
 });
 
